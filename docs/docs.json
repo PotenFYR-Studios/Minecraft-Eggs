@@ -880,6 +880,873 @@
           "alt": "Minecraft-Eggs · Import guide"
         }
       ]
+    },
+    {
+      "slug": "documentation",
+      "title": "Documentation",
+      "summary": "Download egg-minecraft-multi.json (https://github.com/PotenFYR-Studios/Minecraft-Eggs/raw/master/egg-minecraft-multi.json) and import it into your panel:",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Import the egg"
+        },
+        {
+          "type": "paragraph",
+          "text": "Download egg-minecraft-multi.json (https://github.com/PotenFYR-Studios/Minecraft-Eggs/raw/master/egg-minecraft-multi.json) and import it into your panel:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Pterodactyl / Jexactyl: Admin → Nests → select or create a Minecraft nest → Import Egg.",
+            "Pelican: Admin → Eggs → Upload Egg.",
+            "Feather / Wisp / plain Docker: fully compatible with Wings and Pterodactyl v2 egg specifications; use image ghcr.io/potenfyr-studios/minecraft-eggs:latest ."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The egg is format PTDL_v2 and self-updates by default, so after the first import you rarely need to re-upload it (see Egg self-update)."
+        },
+        {
+          "type": "heading",
+          "text": "Create the server"
+        },
+        {
+          "type": "paragraph",
+          "text": "Nest Minecraft, egg Multi Minecraft, then pick resources:"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Setting",
+            "Minimum",
+            "Recommended"
+          ],
+          "rows": [
+            [
+              "Memory",
+              "2048 MB",
+              "4096 MB+ for Paper / Purpur, 6144 MB+ for modpacks"
+            ],
+            [
+              "Port (Java engines)",
+              "Allocate 25565 (or any free port; the egg patches configs to match)",
+              ""
+            ],
+            [
+              "Port (Bedrock engines)",
+              "Allocate 19132 UDP for bedrock, nukkit, pocketmine",
+              ""
+            ],
+            [
+              "Docker image",
+              "ghcr.io/potenfyr-studios/minecraft-eggs:latest",
+              ""
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Set the core variables"
+        },
+        {
+          "type": "paragraph",
+          "text": "Two variables drive almost every install. The full reference of all 34 variables lives in the Egg Catalog."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "SERVER_TYPE paper # engine (see Server Types page)\nMINECRAFT_VERSION 1.21.4 # or latest / latest-snapshot\nBUILD_NUMBER latest # optional pin (Paper, Purpur, Folia, Velocity…)"
+        },
+        {
+          "type": "paragraph",
+          "text": "If a value is missing or invalid the egg never fails silently: an interactive console wizard appears in the panel log, offers the valid choices (120 s timeout) and saves the answer to .multi-mc.conf. Panel variables always take priority over saved wizard answers."
+        },
+        {
+          "type": "heading",
+          "text": "Panel features & EULA"
+        },
+        {
+          "type": "paragraph",
+          "text": "The egg declares three panel features: eula, java_version and pid_limit. Accept the Minecraft EULA when the panel prompts. If eula.txt is missing, the launcher creates it with eula=false before the first boot, so the file is always there to accept: set eula=true (or accept it in the panel) and start again. On fresh or missing files the launcher self-heals by triggering the installer automatically, so you usually never need to press Reinstall by hand."
+        },
+        {
+          "type": "heading",
+          "text": "Java & memory guidance"
+        },
+        {
+          "type": "paragraph",
+          "text": "The container pairs each Minecraft release with the JVM it needs and provisions missing runtimes on demand (no Docker rebuild). Leave JAVA_VERSION empty for auto-selection, or override it with 8, 11, 17, 21, 25 or 26. The default JAVA_FLAGS are Aikar's tuned G1GC set; for 8 GB+ nodes clear them and set GC_TYPE=zgc."
+        },
+        {
+          "type": "paragraph",
+          "text": "Memory sizing: SERVER_MEMORY drives the heap: 2048 MB is the floor, 4096 MB+ suits Paper/Purpur, 6144 MB+ suits modpacks. AlwaysPreTouch and safe-heap calculation are applied automatically."
+        },
+        {
+          "type": "heading",
+          "text": "Reinstalls & safe switching"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "AUTO_UPDATE=1 (default) refreshes the selected software on reinstall; 0 skips installation when files already exist.",
+            "KEEP_BACKUP=1 keeps the previous jar as <name>.old when updating.",
+            "Changing engine or jumping major Minecraft lines never deletes data: the previous install is moved to archive/<type>-<version>-<timestamp>/ and the new engine installs clean. Same-line updates (1.21.1 → 1.21.4) refresh in place, touching nothing."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Stop behavior"
+        },
+        {
+          "type": "paragraph",
+          "text": "Wings and Feather-style daemons often deliver stop as console text instead of an OS signal: the built-in panel stop watcher (PANEL_STOP_WATCHER=auto) intercepts stop, end and ^C, forwards all other lines to the server, translates stop → end for Velocity/BungeeCord, and force-sweeps hung processes after the grace window. SIGTERM/SIGINT traps let the JVM save world chunks before exit."
+        },
+        {
+          "type": "heading",
+          "text": "Troubleshooting"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "DEBUG=1 : installer runs with bash -x and prints a resolved-environment dump at start.",
+            "SHOW_VERSIONS=1 + Reinstall: prints every upstream version available for the selected engine without changing files.",
+            "Delete .multi-mc.conf to reset saved wizard answers.",
+            "Still stuck? Bring the console log to the support Discord (https://discord.com/invite/zUaN2FPBec) ."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Next →Egg Catalog"
+        }
+      ]
+    },
+    {
+      "slug": "eggs",
+      "title": "Eggs",
+      "summary": "One universal, multi-arch image (linux/amd64 + linux/arm64) serves every server type, and the launcher provisions the required JVM on demand, so no per-engine images exist.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Egg facts"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Egg name",
+            "Multi Minecraft"
+          ],
+          "rows": [
+            [
+              "Egg file",
+              "egg-minecraft-multi.json (https://github.com/PotenFYR-Studios/Minecraft-Eggs/raw/master/egg-minecraft-multi.json) PTDL_v2"
+            ],
+            [
+              "Author",
+              "support@potenfyr.in"
+            ],
+            [
+              "Server types",
+              "vanillapaperspigotpurpurfoliaforgeneoforgefabricquiltmohistmagmabungeecordvelocitywaterfallbedrocknukkitpocketminegithubcustom"
+            ],
+            [
+              "Repository",
+              "PotenFYR-Studios/Minecraft-Eggs (https://github.com/PotenFYR-Studios/Minecraft-Eggs)"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Docker images"
+        },
+        {
+          "type": "paragraph",
+          "text": "One universal, multi-arch image (linux/amd64 + linux/arm64) serves every server type, and the launcher provisions the required JVM on demand, so no per-engine images exist."
+        },
+        {
+          "type": "paragraph",
+          "text": "Universal (Auto Java)"
+        },
+        {
+          "type": "paragraph",
+          "text": "ghcr.io/potenfyr-studios/minecraft-eggs:latest"
+        },
+        {
+          "type": "heading",
+          "text": "Startup & stop"
+        },
+        {
+          "type": "paragraph",
+          "text": "The startup command never changes; the launcher dispatches per SERVER_TYPE on boot. The panel stop command is stop and startup completion markers include “Done (…)!”, “Listening on” and “Server started.”."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "bash run.sh"
+        },
+        {
+          "type": "paragraph",
+          "text": "Config auto-patching on boot: server.propertiesconfig.ymlvelocity.toml (ports and bind addresses are rewritten to the panel allocation)."
+        },
+        {
+          "type": "heading",
+          "text": "Panel features"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "eula : the panel prompts to accept the Minecraft EULA on first start",
+            "java_version : the panel exposes a Java version selector wired to the egg's auto-detection",
+            "pid_limit : the panel raises the process limit for multi-process servers"
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Egg self-update"
+        },
+        {
+          "type": "paragraph",
+          "text": "EGG_UPDATE_URL (default: the upstream egg JSON in this repository) is checked on every startup when AUTO_UPDATE_EGG=1; when it changes, the launcher scripts refresh automatically, with no re-import needed. It can also point at a raw .sh URL to update the launcher directly."
+        },
+        {
+          "type": "heading",
+          "text": "Variables"
+        },
+        {
+          "type": "paragraph",
+          "text": "All 42 variables, grouped. User variables are editable by server owners in the panel; Admin ones are reserved for node administrators."
+        },
+        {
+          "type": "heading",
+          "text": "Server Selection",
+          "level": 3
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variable",
+            "Default",
+            "Access",
+            "Description"
+          ],
+          "rows": [
+            [
+              "SERVER_TYPEServer Type",
+              "vanilla",
+              "User",
+              "The server software to install and run. Supported: vanilla, paper, spigot, purpur, folia, forge, neoforge, fabric, quilt, mohist, magma, bungeecord, velocity, waterfall, bedrock, nukkit, pocketmine, github (install from a GitHub release), custom."
+            ],
+            [
+              "MINECRAFT_VERSIONMinecraft Version",
+              "latest",
+              "User",
+              "The version to install, e.g. 1.21.4, 26.1 or 'latest'. Also accepts 'latest-snapshot' for vanilla snapshots. For Paper/Purpur/Folia this is the Minecraft version, for Velocity/Waterfall it is the software version (e.g. 4.0.0), for Bedrock it is the bedrock version (e.g. 1.26.44.3). Invalid versions fall back to latest."
+            ],
+            [
+              "BUILD_NUMBERBuild Number",
+              "latest",
+              "User",
+              "Optional build number for Paper, Folia, Purpur, Velocity, Waterfall and Mohist. Leave as 'latest' for the newest build."
+            ],
+            [
+              "LOADER_VERSIONLoader Version",
+              "latest",
+              "User",
+              "Optional loader version for Forge, NeoForge, Fabric and Quilt. Leave as 'latest' to use the newest loader for the selected Minecraft version. For NeoForge you can also enter a full NeoForge version (e.g. 21.1.148)."
+            ],
+            [
+              "SERVER_JARFILEServer Jar File",
+              "server.jar",
+              "User",
+              "The name of the server jar file to run. For Forge/NeoForge 1.17+ the launcher is generated automatically and this is ignored."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "GitHub Installs",
+          "level": 3
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variable",
+            "Default",
+            "Access",
+            "Description"
+          ],
+          "rows": [
+            [
+              "GITHUB_REPOGitHub Repository",
+              "(empty)",
+              "User",
+              "Only used when Server Type is 'github'. The GitHub repository to fetch, as owner/repository or a full GitHub URL (https://github.com/owner/repo, .git suffix allowed). Release assets (.jar/.zip) are preferred; repos without releases are cloned as source. Reinstall detects new releases/commits, archives the old code and fetches the update."
+            ],
+            [
+              "GITHUB_TAGGitHub Release Tag",
+              "latest",
+              "User",
+              "Only used when Server Type is 'github'. The release tag to download (e.g. 1.21.4). Leave as 'latest' for the newest release."
+            ],
+            [
+              "GITHUB_ASSETGitHub Asset Filter",
+              "(empty)",
+              "User",
+              "Only used when Server Type is 'github'. A substring to select the release asset to download (e.g. 'server'). Empty = automatically pick a .jar asset, or the first asset."
+            ],
+            [
+              "GITHUB_TOKENGitHub Token",
+              "(empty)",
+              "User",
+              "Optional GitHub personal access token used when Server Type is 'github'. Required for private repositories and to avoid API rate limits (403) on public ones. Leave empty for public repositories."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Java & Performance",
+          "level": 3
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variable",
+            "Default",
+            "Access",
+            "Description"
+          ],
+          "rows": [
+            [
+              "JAVA_VERSIONJava Version",
+              "(empty)",
+              "User",
+              "Override the auto-detected Java version. Leave empty for automatic selection (26.x->26, 1.20.5-1.21.x->21, 1.17-1.20.4->17, older->8)."
+            ],
+            [
+              "JAVA_FLAGSJava Flags",
+              "-XX:+UseG1GC -XX:+ParallelRefProcEnabled -X…",
+              "User",
+              "JVM arguments applied to every Java server. Defaults to Aikar's performance-tuned G1GC flags (best balance of latency, throughput and memory). Set to empty to let GC_TYPE choose the tuning, or a single space to run without extra flags."
+            ],
+            [
+              "GC_TYPEGarbage Collector",
+              "auto",
+              "User",
+              "Only used when Java Flags is empty. auto = Aikar G1GC tuning (default), zgc = ZGC (best for 8GB+ memory on Java 21+), parallel = ParallelGC."
+            ],
+            [
+              "EXTRA_ARGSExtra Server Arguments",
+              "(empty)",
+              "User",
+              "Extra arguments appended to the server command after the jar, e.g. --nogui. JVM tuning belongs in JAVA_FLAGS instead."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "server.properties",
+          "level": 3
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variable",
+            "Default",
+            "Access",
+            "Description"
+          ],
+          "rows": [
+            [
+              "MOTDMOTD",
+              "A Minecraft Server",
+              "User",
+              "Message of the day written into a freshly generated server.properties (Java servers only)."
+            ],
+            [
+              "MAX_PLAYERSMax Players",
+              "20",
+              "User",
+              "Maximum players written into a freshly generated server.properties (Java servers only)."
+            ],
+            [
+              "ONLINE_MODEOnline Mode",
+              "true",
+              "User",
+              "online-mode written into a freshly generated server.properties (Java servers only)."
+            ],
+            [
+              "VIEW_DISTANCEView Distance",
+              "10",
+              "User",
+              "view-distance written into a freshly generated server.properties (Java servers only)."
+            ],
+            [
+              "DIFFICULTYDifficulty",
+              "(empty)",
+              "User",
+              "difficulty written into a freshly generated server.properties (peaceful/easy/normal/hard). Leave empty to use the server default."
+            ],
+            [
+              "GAMEMODEGamemode",
+              "(empty)",
+              "User",
+              "gamemode written into a freshly generated server.properties (survival/creative/adventure/spectator). Leave empty to use the server default."
+            ],
+            [
+              "PVPPvP",
+              "true",
+              "User",
+              "pvp written into a freshly generated server.properties. Leave empty to use the server default (true)."
+            ],
+            [
+              "RCON_PASSWORDRCON Password",
+              "(empty)",
+              "User",
+              "If set, RCON is enabled with this password in a freshly generated server.properties (admin tools / gamepads). Leave empty to keep RCON disabled. Stored in plain text in server.properties."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Content & Maintenance",
+          "level": 3
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variable",
+            "Default",
+            "Access",
+            "Description"
+          ],
+          "rows": [
+            [
+              "EXTRA_URLSExtra URLs",
+              "(empty)",
+              "Admin",
+              "Extra files to download during installation (plugins, configs, resource packs, mod jars). One per line. Use 'dest/name|url' to place a file in a subdirectory, e.g. plugins/ViaVersion.jar|https://.... Not user visible."
+            ],
+            [
+              "WORLD_URLWorld Download URL",
+              "(empty)",
+              "Admin",
+              "Optional URL to a world zip that is downloaded and extracted into ./world during installation (e.g. from Planet Minecraft or a previous host). Not user visible."
+            ],
+            [
+              "DEBUGDebug Mode",
+              "0",
+              "Admin",
+              "Set to 1 to run the install script with bash -x and print a resolved-environment dump at server start (troubleshooting only). Not user visible."
+            ],
+            [
+              "AUTO_UPDATEAuto Update",
+              "1",
+              "User",
+              "1 = always (re)install the selected software on reinstall. 0 = skip installation if the server files already exist."
+            ],
+            [
+              "KEEP_BACKUPKeep Backup",
+              "0",
+              "User",
+              "1 = keep the previous jar as <name>.old when updating. 0 = delete the old jar (saves storage)."
+            ],
+            [
+              "SHOW_VERSIONSShow Versions",
+              "0",
+              "Admin",
+              "Set to 1 and press Reinstall to print every available version of the selected project (no files are changed). Not user visible."
+            ],
+            [
+              "DL_URLDownload URL",
+              "(empty)",
+              "Admin",
+              "Optional direct download URL that overrides the project logic for Java server types (jar is saved as the Server Jar File). Not user visible."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Console & Panel",
+          "level": 3
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variable",
+            "Default",
+            "Access",
+            "Description"
+          ],
+          "rows": [
+            [
+              "EGG_UPDATE_URLEgg Update URL",
+              "https://raw.githubusercontent.com/PotenFYR-…",
+              "User",
+              "URL checked on every startup for egg/launcher self-updates. Points at the PotenFYR egg JSON by default; when it changes, the launcher scripts are refreshed automatically. Can also point at a raw .sh URL to update the launcher directly."
+            ],
+            [
+              "AUTO_UPDATE_EGGAuto Update Egg",
+              "1",
+              "User",
+              "Check EGG_UPDATE_URL on startup and self-update the launcher when the upstream egg changed (1 = enabled, 0 = disabled)."
+            ],
+            [
+              "PANEL_STOP_WATCHERPanel Stop Watcher",
+              "auto",
+              "User",
+              "Watch console input for the panel stop command (^C, stop, end, kill...) so Stop works on Wings/Feather-style daemons that send stop as console text (auto = enabled; 0 = disabled and pass stdin straight to the server, 1 = forced on). Non-stop console lines are forwarded to the server console, so in-game commands keep working."
+            ],
+            [
+              "CLI_BANNER_GRADIENTBanner Gradient",
+              "auto",
+              "User",
+              "Console banner color gradient: auto (random each boot), citrus, aurora, sunset, ocean, candy, spectrum, or none."
+            ],
+            [
+              "CLI_THEMEConsole Theme",
+              "prog",
+              "User",
+              "Console theme: prog (PotenFYR agent theme, default) or classic (yolk-style [PotenFYR] prefixes and the classic banner)."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Custom Engine",
+          "level": 3
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variable",
+            "Default",
+            "Access",
+            "Description"
+          ],
+          "rows": [
+            [
+              "CUSTOM_COMMANDCustom Command",
+              "java -Xmx1024M -jar server.jar",
+              "User",
+              "Only used when Server Type is 'custom'. The exact shell command to launch your server, e.g. java -Xmx1024M -jar server.jar."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Raw egg JSON"
+        },
+        {
+          "type": "paragraph",
+          "text": "A real excerpt from egg-minecraft-multi.json. Get the full file here (https://github.com/PotenFYR-Studios/Minecraft-Eggs/raw/master/egg-minecraft-multi.json) or see it rendered on the Examples page."
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"name\": \"Multi Minecraft\", \"docker_images\": { \"Universal (Auto Java)\": \"ghcr.io/potenfyr-studios/minecraft-eggs:latest\" }, \"startup\": \"bash run.sh\", \"features\": [ \"eula\", \"java_version\", \"pid_limit\" ], \"sample_variable\": { \"env_variable\": \"SERVER_TYPE\", \"default_value\": \"vanilla\", \"rules\": \"required|string|in:vanilla,paper,spigot,purpur,folia,forge,neoforge,fabric,quilt,mohist,magma,bungeecord,velocity,waterfall,bedrock,nukkit,pocketmine,github,custom\" }\n}"
+        },
+        {
+          "type": "paragraph",
+          "text": "← PreviousGetting Started Next →Server Types"
+        }
+      ]
+    },
+    {
+      "slug": "examples",
+      "title": "Examples",
+      "summary": "Open your server in the panel → Startup tab → paste each value into the matching variable. Anything left at its default keeps the behavior described in the Egg Catalog.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Applying an example"
+        },
+        {
+          "type": "paragraph",
+          "text": "Open your server in the panel → Startup tab → paste each value into the matching variable. Anything left at its default keeps the behavior described in the Egg Catalog."
+        },
+        {
+          "type": "heading",
+          "text": "Variable cookbook"
+        },
+        {
+          "type": "heading",
+          "text": "Modern high-performance Paper",
+          "level": 3
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "SERVER_TYPE paper\nMINECRAFT_VERSION 1.21.4\nBUILD_NUMBER latest"
+        },
+        {
+          "type": "heading",
+          "text": "Crossplay in one click (Paper + Geyser + Floodgate + ViaVersion)",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Allocate an extra UDP 19132 port in the panel for Bedrock clients."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "SERVER_TYPE paper\nMINECRAFT_VERSION latest\nEXTRA_URLS plugins|https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/geyser\nplugins|https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/floodgate\nplugins|https://github.com/ViaVersion/ViaVersion/releases/latest/download/ViaVersion.jar"
+        },
+        {
+          "type": "heading",
+          "text": "Legacy modpack (Forge 1.12.2 / 1.7.10)",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Java 8 is selected automatically; modern Forge/NeoForge (1.17+) runs through @unix_args.txt instead."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "SERVER_TYPE forge\nMINECRAFT_VERSION 1.12.2\nLOADER_VERSION latest"
+        },
+        {
+          "type": "heading",
+          "text": "Modern NeoForge 1.21.x server",
+          "level": 3
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "SERVER_TYPE neoforge\nMINECRAFT_VERSION 1.21.1\nLOADER_VERSION latest"
+        },
+        {
+          "type": "heading",
+          "text": "High-throughput proxy network (Velocity)",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "velocity.toml is created automatically and its bind address is patched to the panel port; Stop safely sends end."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "SERVER_TYPE velocity\nMINECRAFT_VERSION latest"
+        },
+        {
+          "type": "heading",
+          "text": "Official Bedrock Dedicated Server (BDS)",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Runs the native BDS binary on UDP 19132 (x86_64 host node)."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "SERVER_TYPE bedrock\nMINECRAFT_VERSION latest"
+        },
+        {
+          "type": "heading",
+          "text": "Custom GitHub release server (Arclight, Purpur forks, …)",
+          "level": 3
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "SERVER_TYPE github\nGITHUB_REPO IzzelAliz/Arclight\nGITHUB_TAG latest\nGITHUB_ASSET 1.20.4"
+        },
+        {
+          "type": "heading",
+          "text": "Custom engine with your own startup command",
+          "level": 3
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "SERVER_TYPE custom\nCUSTOM_COMMAND java -Xmx4096M -jar custom-server.jar nogui"
+        },
+        {
+          "type": "heading",
+          "text": "Real egg JSON excerpt"
+        },
+        {
+          "type": "paragraph",
+          "text": "Generated straight from egg-minecraft-multi.json at build time; grab the full egg file (https://github.com/PotenFYR-Studios/Minecraft-Eggs/raw/master/egg-minecraft-multi.json) to import it."
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "text": "{ \"name\": \"Multi Minecraft\", \"description\": \"One egg for every Minecraft server: Vanilla, Paper, Spigot, Purpur, Folia, Forge, NeoForge, Fabric, Quilt, Mohist, Magma, BungeeCord, Velocity, Waterfall, Bedro…\", \"docker_images\": { \"Universal (Auto Java)\": \"ghcr.io/potenfyr-studios/minecraft-eggs:latest\" }, \"startup\": \"bash run.sh\", \"features\": [ \"eula\", \"java_version\", \"pid_limit\" ], \"variables\": [ { \"name\": \"Server Type\", \"env_variable\": \"SERVER_TYPE\", \"default_value\": \"vanilla\", \"rules\": \"required|string|in:vanilla,paper,spigot,purpur,folia,forge,neoforge,fabric,quilt,mohist,magma,bungeecord,velocity,waterfall,bedrock,nukkit,pocketmine,github,custom\", \"user_viewable\": true, \"user_editable\": true }, { \"name\": \"Minecraft Version\", \"env_variable\": \"MINECRAFT_VERSION\", \"default_value\": \"latest\", \"rules\": \"required|string|max:32\", \"user_viewable\": true, \"user_editable\": true } ]\n}"
+        },
+        {
+          "type": "paragraph",
+          "text": "← PreviousServer Types Next →About"
+        }
+      ]
+    },
+    {
+      "slug": "license",
+      "title": "License",
+      "summary": "The egg, its launcher scripts and the universal Docker image are free for any purpose, including commercial use. You can:",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "What you can do"
+        },
+        {
+          "type": "paragraph",
+          "text": "The egg, its launcher scripts and the universal Docker image are free for any purpose, including commercial use. You can:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Fork the repository and modify anything in it.",
+            "Run it on your own hardware or on any panel you operate, for yourself or for others.",
+            "Redistribute the egg or the image, in original or modified form.",
+            "Build products and services around it: hosting panels, deployment tools, server management, game server businesses."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "What you cannot do"
+        },
+        {
+          "type": "paragraph",
+          "text": "The Commons Clause adds a selling limit on top of Apache-2.0, and Apache-2.0 reserves trademarks. You cannot:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Sell the software itself: offering the egg or the image as your paid product.",
+            "Charge for a product or service whose value comes entirely or substantially from the software's own functionality.",
+            "Use PotenFYR Studios names, logos or trademarks to brand a derivative."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Running a game server hosting company with this egg is fine: your customers pay for servers, support and uptime, not for the egg itself."
+        },
+        {
+          "type": "heading",
+          "text": "Attribution and notices"
+        },
+        {
+          "type": "paragraph",
+          "text": "If you redistribute the egg or the image, keep the license notices with it, including the Commons Clause text. The LICENSE file (https://github.com/PotenFYR-Studios/Minecraft-Eggs/blob/master/LICENSE) (plus the COMMONS-CLAUSE (https://github.com/PotenFYR-Studios/Minecraft-Eggs/blob/master/COMMONS-CLAUSE) file) in the repository is the authoritative text; this page is a summary and never overrides it."
+        },
+        {
+          "type": "paragraph",
+          "text": "Licensing questions: support@potenfyr.in."
+        },
+        {
+          "type": "paragraph",
+          "text": "← PreviousAbout"
+        }
+      ]
+    },
+    {
+      "slug": "project-reference",
+      "title": "Minecraft-Eggs reference",
+      "summary": "One egg, every Minecraft server type. A universal egg for Pterodactyl, Pelican, Feather Panel and plain Docker that carries Vanilla, Paper, Purpur, Spigot, Folia, Fabric, Forge, NeoForge, Quilt, Velocity, Waterfall, BungeeCord, Bedrockdedicated (BDS), Nukkit, PocketMine and more, all in a single container image with automatic Java selection and crash recovery.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "One egg, every Minecraft server type. A universal egg for Pterodactyl, Pelican, Feather Panel and plain Docker that carries Vanilla, Paper, Purpur, Spigot, Folia, Fabric, Forge, NeoForge, Quilt, Velocity, Waterfall, BungeeCord, Bedrockdedicated (BDS), Nukkit, PocketMine and more, all in a single container image with automatic Java selection and crash recovery."
+        },
+        {
+          "type": "heading",
+          "text": "The idea"
+        },
+        {
+          "type": "paragraph",
+          "text": "Instead of maintaining a different egg per engine, this egg ships one launcher that asks for a SERVER_TYPE variable and installs the requested engine on demand - every engine pinned to the version you choose (Alpha to 26.x for Java, any release for Bedrock and proxies)."
+        },
+        {
+          "type": "heading",
+          "text": "What it gives you"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "18+ engine profiles - curated, container-tested SERVER_TYPE values with sane defaults for ports, memory and launcher flags.",
+            "Automatic Java - leave JAVA_VERSION empty and the launcher downloads and selects the correct JVM (8, 17, 21, 26+) on demand.",
+            "Memory and flag optimization - sensible defaults around Aikar and ZGC-style flags, tweakable from panel variables.",
+            "Safe instance switching - change SERVER_TYPE on an existing instance and the launcher migrates the layout instead of clobbering your world.",
+            "Diagnostics toolset - a full diagnostics subcommand set for version checks, environment introspection and crash-kit collection.",
+            "Panel behavior suite - every push runs a Docker-based suite that mimics real panel behavior (start, stop, version pinning, upgrades)."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Getting started"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "In your panel, import the egg JSON from the release assets or grab it from the egg catalog page (per-engine cards list SERVER_TYPE, ports and required variables).",
+            "Create a server with the egg. Required variables are only SERVER_TYPE plus the engine-specific extras (like MINECRAFT_VERSION or GITHUB_REPO for engine github).",
+            "Start the server. First launch downloads the engine and JVM; later launches reuse the cached layout.",
+            "Tune with panel variables - check the variables page for the full table."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Where the detail lives"
+        },
+        {
+          "type": "paragraph",
+          "text": "The sidebar pages carry the engine catalog (a card per engine with versions, ports and required variables), the Java auto-selection table, version-fallback rules, examples of ready-to-go panel presets and install instructions for each panel type."
+        },
+        {
+          "type": "heading",
+          "text": "Links"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Source: github.com/PotenFYR-Studios/Minecraft-Eggs (https://github.com/PotenFYR-Studios/Minecraft-Eggs)",
+            "The synced catalog lives at nest.potenfyr.in (https://nest.potenfyr.in)"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "server-types",
+      "title": "Server types",
+      "summary": "SERVER_TYPE= vanilla",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Vanilla"
+        },
+        {
+          "type": "paragraph",
+          "text": "SERVER_TYPE= vanilla"
+        },
+        {
+          "type": "paragraph",
+          "text": "Official Mojang server jar straight from the version manifest. Set MINECRAFT_VERSION to latest-snapshot for snapshots."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Versions",
+            "Alpha - 26.x + snapshots"
+          ],
+          "rows": [
+            [
+              "Default port",
+              ":25565"
+            ],
+            [
+              "Runtime",
+              "Auto Java 8 - 26"
+            ],
+            [
+              "Min settings",
+              "SERVER_TYPEMINECRAFT_VERSION"
+            ]
+          ]
+        }
+      ]
     }
   ],
   "logo": "assets/logo.png"
