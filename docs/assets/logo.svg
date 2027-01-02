@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="base" x2=".35" y2="1"><stop stop-color="#77df4e" stop-opacity=".24"/><stop offset="1" stop-color="#77df4e" stop-opacity=".035"/></linearGradient>
+    <linearGradient id="face" x2=".55" y2="1"><stop stop-color="white"/><stop offset=".42" stop-color="#77df4e"/><stop offset="1" stop-color="#77df4e" stop-opacity=".76"/></linearGradient>
+    <linearGradient id="edge" x2=".8" y2="1"><stop stop-color="#77df4e"/><stop offset=".9" stop-color="#77df4e" stop-opacity=".18"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="23" fill="#090f20"/>
+  <rect x="1" y="1" width="98" height="98" rx="23" fill="url(#base)" stroke="url(#edge)" stroke-width="1.6"/>
+  <g transform="translate(6 6) scale(.88)">
+    <path fill="url(#face)" d="M50 8 88 28 50 48 12 28ZM12 35 47 54V92L12 72ZM53 54 88 35V72L53 92Z"/>
+    <path fill="#77df4e" d="M50 8 88 28 50 48 12 28ZM12 35 47 54V92L12 72Z"/>
+    <path fill="#091125" d="M59 57 68 52V62L59 67ZM76 48 84 44V54L76 58ZM69 65 76 61V73L69 77Z"/>
+  </g>
+</svg>

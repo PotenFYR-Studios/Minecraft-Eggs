@@ -1,4 +1,6 @@
 <!-- markdownlint-disable -->
+<p align="center"><img src="docs/assets/logo.png" width="88" height="88" alt="Minecraft-Eggs logo"></p>
+
 
 <div align="center">
 
@@ -43,6 +45,16 @@ panel.
 </p
 
 ---
+
+<!-- walkthrough -->
+## Visual walkthrough
+
+Inspect server type, version and build options in PotenFYR Nest, then open the panel import guide.
+
+[![Server variables followed by import guide](docs/assets/walkthrough.gif)](https://docs.potenfyr.in/repo/minecraft-eggs/)
+
+[1. Server variables](docs/assets/preview.png) · [2. Import guide](docs/assets/detail.png) · [Open documentation](https://docs.potenfyr.in/repo/minecraft-eggs/)
+<!-- /walkthrough -->
 
 ## 🎮 Supported Server Types
 

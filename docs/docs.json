@@ -1,0 +1,886 @@
+{
+  "$schema": "https://docs.potenfyr.in/docs.schema.json",
+  "category": "Hosting Eggs",
+  "pages": [
+    {
+      "slug": "overview",
+      "title": "Minecraft-Eggs",
+      "summary": "A single hosting template for Minecraft servers, mod loaders and proxies.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Architecture"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Panel variables",
+            "Container entrypoint",
+            "Minecraft server"
+          ]
+        },
+        {
+          "type": "source",
+          "path": "entrypoint.sh",
+          "text": "Explore the implementation"
+        },
+        {
+          "type": "heading",
+          "text": "Configuration"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Setting",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "SERVER_TYPE",
+              "Server Type"
+            ],
+            [
+              "MINECRAFT_VERSION",
+              "Minecraft Version"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "dotenv",
+          "text": "SERVER_TYPE=vanilla\nMINECRAFT_VERSION=latest\nBUILD_NUMBER=latest"
+        },
+        {
+          "type": "source",
+          "path": "egg-minecraft-multi.json",
+          "text": "Configuration reference"
+        },
+        {
+          "type": "heading",
+          "text": "Verification"
+        },
+        {
+          "type": "details",
+          "title": "How do I check the result?",
+          "text": "Import egg-minecraft-multi.json into a test nest. Create a test server, review the variables and compare the startup log with the runtime selected by SERVER_TYPE."
+        },
+        {
+          "type": "heading",
+          "text": "Workflows"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/docker-image.yml",
+          "text": "Build & Publish Docker Image"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/test-docker.yml",
+          "text": "Test Docker & Minecraft Servers"
+        }
+      ]
+    },
+    {
+      "slug": "operator-guide",
+      "title": "Provision a test game server",
+      "summary": "Follow a first run, verify the result and diagnose a common failure in Minecraft-Eggs.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Before you start"
+        },
+        {
+          "type": "paragraph",
+          "text": "Import egg-minecraft-multi.json into a test nest and allocate a fresh server directory. Review the image, memory allocation and primary game port before starting."
+        },
+        {
+          "type": "heading",
+          "text": "First run"
+        },
+        {
+          "type": "paragraph",
+          "text": "Enter the example values in the panel's environment editor. Start the installer and review the resolved Minecraft build and Java runtime. Review and accept any applicable server terms yourself before proceeding."
+        },
+        {
+          "type": "code",
+          "language": "dotenv",
+          "text": "SERVER_TYPE=vanilla\nMINECRAFT_VERSION=latest\nBUILD_NUMBER=latest\nSERVER_JARFILE=server.jar"
+        },
+        {
+          "type": "heading",
+          "text": "Check the result"
+        },
+        {
+          "type": "paragraph",
+          "text": "Wait for the ready message, connect with a matching client and stop through the panel. Restart the same server and confirm that the same world loads. Record the resolved versions before moving to a production deployment."
+        },
+        {
+          "type": "details",
+          "title": "The installer finishes but the server exits",
+          "text": "Read the earliest failure in the launch log. Compare the Java version, selected loader and installed jar. Reproduce on a disposable world before changing a persistent installation."
+        },
+        {
+          "type": "source",
+          "path": "egg-minecraft-multi.json",
+          "text": "Configuration reference"
+        }
+      ]
+    },
+    {
+      "slug": "system-design",
+      "title": "Architecture and settings",
+      "summary": "Trace Minecraft-Eggs through its implementation and identify the settings that change the result.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "How the parts fit together"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Panel definition",
+            "Server installation",
+            "Java selection",
+            "Game process"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The egg defines the panel inputs. Installation prepares the server files, and the runtime chooses Java and starts the game process. A successful image build cannot prove a particular loader and game version are compatible. Validate that combination separately."
+        },
+        {
+          "type": "heading",
+          "text": "Settings and behavior"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Control",
+            "What to check"
+          ],
+          "rows": [
+            [
+              "SERVER_TYPE",
+              "Choose the server family before selecting a loader."
+            ],
+            [
+              "MINECRAFT_VERSION",
+              "Use an explicit supported version for repeatable deployments."
+            ],
+            [
+              "BUILD_NUMBER",
+              "Resolve a build within the selected family."
+            ],
+            [
+              "LOADER_VERSION",
+              "Only applies to families that use a loader."
+            ],
+            [
+              "SERVER_JARFILE",
+              "Check that the installed file and launch target agree."
+            ],
+            [
+              "JAVA_VERSION",
+              "Review the selected runtime against the game and loader requirements."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Implementation map"
+        },
+        {
+          "type": "source",
+          "text": "Panel definition",
+          "path": "egg-minecraft-multi.json"
+        },
+        {
+          "type": "source",
+          "text": "Server installation",
+          "path": "install.sh"
+        },
+        {
+          "type": "source",
+          "text": "Java provisioning",
+          "path": "install-java.sh"
+        },
+        {
+          "type": "source",
+          "text": "Launch logic",
+          "path": "run.sh"
+        }
+      ]
+    },
+    {
+      "slug": "variable-catalog",
+      "title": "Panel variable reference",
+      "summary": "Review all 42 variables declared in egg-minecraft-multi.json before changing a server allocation.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The values below come from the panel definition. A blank field can be supplied by the panel or resolved at runtime. Examples never include a live credential."
+        },
+        {
+          "type": "source",
+          "text": "Review the original panel definition",
+          "path": "egg-minecraft-multi.json"
+        },
+        {
+          "type": "heading",
+          "text": "SERVER_TYPE to GITHUB_TOKEN"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variable",
+            "Panel default",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "SERVER_TYPE",
+              "vanilla",
+              "Server Type"
+            ],
+            [
+              "MINECRAFT_VERSION",
+              "latest",
+              "Minecraft Version"
+            ],
+            [
+              "BUILD_NUMBER",
+              "latest",
+              "Build Number"
+            ],
+            [
+              "LOADER_VERSION",
+              "latest",
+              "Loader Version"
+            ],
+            [
+              "GITHUB_REPO",
+              "Blank",
+              "GitHub Repository"
+            ],
+            [
+              "GITHUB_TAG",
+              "latest",
+              "GitHub Release Tag"
+            ],
+            [
+              "GITHUB_ASSET",
+              "Blank",
+              "GitHub Asset Filter"
+            ],
+            [
+              "GITHUB_TOKEN",
+              "Blank",
+              "GitHub Token"
+            ]
+          ]
+        },
+        {
+          "type": "details",
+          "title": "SERVER_TYPE",
+          "text": "The server software to install and run.\nPanel validation: required|string|in:vanilla,paper,spigot,purpur,folia,forge,neoforge,fabric,quilt,mohist,magma,bungeecord,velocity,waterfall,bedrock,nukkit,pocketmine,github,custom"
+        },
+        {
+          "type": "details",
+          "title": "MINECRAFT_VERSION",
+          "text": "The version to install, e.g. 1.21.4, 26.1 or 'latest'. Also accepts 'latest-snapshot' for vanilla snapshots. For Paper/Purpur/Folia this is the Minecraft version, for Velocity/Waterfall it is the software version (e.g. 4.0.0), for Bedrock it is the bedrock version (e.g. 1.26.44.3). Invalid versions fall back to latest.\nPanel validation: required|string|max:32"
+        },
+        {
+          "type": "details",
+          "title": "BUILD_NUMBER",
+          "text": "Optional build number for Paper, Folia, Purpur, Velocity, Waterfall and Mohist. Leave as 'latest' for the newest build.\nPanel validation: nullable|string|max:20"
+        },
+        {
+          "type": "details",
+          "title": "LOADER_VERSION",
+          "text": "Optional loader version for Forge, NeoForge, Fabric and Quilt. Leave as 'latest' to use the newest loader for the selected Minecraft version. For NeoForge you can also enter a full NeoForge version (e.g. 21.1.148).\nPanel validation: nullable|string|max:32"
+        },
+        {
+          "type": "details",
+          "title": "GITHUB_REPO",
+          "text": "Only used when Server Type is 'github'. The GitHub repository to fetch, as owner/repository or a full GitHub URL (https://github.com/owner/repo, .git suffix allowed). Release assets (.jar/.zip) are preferred, repos without releases are cloned as source. Reinstall detects new releases/commits, archives the old code and fetches the update.\nPanel validation: nullable|string|max:100|regex:/^[\\\\w.-]+\\\\/[\\\\w.-]+$/"
+        },
+        {
+          "type": "details",
+          "title": "GITHUB_TAG",
+          "text": "Only used when Server Type is 'github'. The release tag to download (e.g. 1.21.4). Leave as 'latest' for the newest release.\nPanel validation: nullable|string|max:50"
+        },
+        {
+          "type": "details",
+          "title": "GITHUB_ASSET",
+          "text": "Only used when Server Type is 'github'. A substring to select the release asset to download (e.g. 'server'). Empty = automatically pick a .jar asset, or the first asset.\nPanel validation: nullable|string|max:200"
+        },
+        {
+          "type": "details",
+          "title": "GITHUB_TOKEN",
+          "text": "Optional GitHub personal access token used when Server Type is 'github'. Required for private repositories and to avoid API rate limits (403) on public ones. Leave empty for public repositories.\nPanel validation: nullable|string|max:200"
+        },
+        {
+          "type": "heading",
+          "text": "SERVER_JARFILE to ONLINE_MODE"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variable",
+            "Panel default",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "SERVER_JARFILE",
+              "server.jar",
+              "Server Jar File"
+            ],
+            [
+              "JAVA_VERSION",
+              "Blank",
+              "Java Version"
+            ],
+            [
+              "JAVA_FLAGS",
+              "-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1",
+              "Java Flags"
+            ],
+            [
+              "GC_TYPE",
+              "auto",
+              "Garbage Collector"
+            ],
+            [
+              "EXTRA_ARGS",
+              "Blank",
+              "Extra Server Arguments"
+            ],
+            [
+              "MOTD",
+              "A Minecraft Server",
+              "MOTD"
+            ],
+            [
+              "MAX_PLAYERS",
+              "20",
+              "Max Players"
+            ],
+            [
+              "ONLINE_MODE",
+              "true",
+              "Online Mode"
+            ]
+          ]
+        },
+        {
+          "type": "details",
+          "title": "SERVER_JARFILE",
+          "text": "The name of the server jar file to run. For Forge/NeoForge 1.17+ the launcher is generated automatically and this is ignored.\nPanel validation: required|regex:/^([\\w\\d._-]+)(\\.jar)$/"
+        },
+        {
+          "type": "details",
+          "title": "JAVA_VERSION",
+          "text": "Override the auto-detected Java version. Leave empty for automatic selection (26.x->26, 1.20.5-1.21.x->21, 1.17-1.20.4->17, older->8).\nPanel validation: nullable|string|in:8,11,17,21,25,26"
+        },
+        {
+          "type": "details",
+          "title": "JAVA_FLAGS",
+          "text": "JVM arguments applied to every Java server. Defaults to Aikar's performance-tuned G1GC flags (best balance of latency, throughput and memory). Set to empty to let GC_TYPE choose the tuning, or a single space to run without extra flags.\nPanel validation: nullable|string|max:2048"
+        },
+        {
+          "type": "details",
+          "title": "GC_TYPE",
+          "text": "Only used when Java Flags is empty. auto = Aikar G1GC tuning (default), zgc = ZGC (best for 8GB+ memory on Java 21+), parallel = ParallelGC.\nPanel validation: required|string|in:auto,g1gc,zgc,parallel"
+        },
+        {
+          "type": "details",
+          "title": "EXTRA_ARGS",
+          "text": "Extra arguments appended to the server command after the jar, e.g. --nogui. JVM tuning belongs in JAVA_FLAGS instead.\nPanel validation: nullable|string|max:500"
+        },
+        {
+          "type": "details",
+          "title": "MOTD",
+          "text": "Message of the day written into a freshly generated server.properties (Java servers only).\nPanel validation: nullable|string|max:200"
+        },
+        {
+          "type": "details",
+          "title": "MAX_PLAYERS",
+          "text": "Maximum players written into a freshly generated server.properties (Java servers only).\nPanel validation: nullable|integer|min:1|max:2000"
+        },
+        {
+          "type": "details",
+          "title": "ONLINE_MODE",
+          "text": "online-mode written into a freshly generated server.properties (Java servers only).\nPanel validation: nullable|string|in:true,false"
+        },
+        {
+          "type": "heading",
+          "text": "VIEW_DISTANCE to DEBUG"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variable",
+            "Panel default",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "VIEW_DISTANCE",
+              "10",
+              "View Distance"
+            ],
+            [
+              "DIFFICULTY",
+              "Blank",
+              "Difficulty"
+            ],
+            [
+              "GAMEMODE",
+              "Blank",
+              "Gamemode"
+            ],
+            [
+              "PVP",
+              "true",
+              "PvP"
+            ],
+            [
+              "RCON_PASSWORD",
+              "Blank",
+              "RCON Password"
+            ],
+            [
+              "EXTRA_URLS",
+              "Blank",
+              "Extra URLs"
+            ],
+            [
+              "WORLD_URL",
+              "Blank",
+              "World Download URL"
+            ],
+            [
+              "DEBUG",
+              "0",
+              "Debug Mode"
+            ]
+          ]
+        },
+        {
+          "type": "details",
+          "title": "VIEW_DISTANCE",
+          "text": "view-distance written into a freshly generated server.properties (Java servers only).\nPanel validation: nullable|integer|min:3|max:64"
+        },
+        {
+          "type": "details",
+          "title": "DIFFICULTY",
+          "text": "difficulty written into a freshly generated server.properties (peaceful/easy/normal/hard). Leave empty to use the server default.\nPanel validation: nullable|string|in:peaceful,easy,normal,hard"
+        },
+        {
+          "type": "details",
+          "title": "GAMEMODE",
+          "text": "gamemode written into a freshly generated server.properties (survival/creative/adventure/spectator). Leave empty to use the server default.\nPanel validation: nullable|string|in:survival,creative,adventure,spectator"
+        },
+        {
+          "type": "details",
+          "title": "PVP",
+          "text": "pvp written into a freshly generated server.properties. Leave empty to use the server default (true).\nPanel validation: nullable|string|in:true,false"
+        },
+        {
+          "type": "details",
+          "title": "RCON_PASSWORD",
+          "text": "If set, RCON is enabled with this password in a freshly generated server.properties (admin tools / gamepads). Leave empty to keep RCON disabled. Stored in plain text in server.properties.\nPanel validation: nullable|string|max:64"
+        },
+        {
+          "type": "details",
+          "title": "EXTRA_URLS",
+          "text": "Extra files to download during installation (plugins, configs, resource packs, mod jars). One per line. Use 'dest/name|url' to place a file in a subdirectory, e.g. plugins/ViaVersion.jar|https://.... Not user visible.\nPanel validation: nullable|string|max:2000"
+        },
+        {
+          "type": "details",
+          "title": "WORLD_URL",
+          "text": "Optional URL to a world zip that is downloaded and extracted into ./world during installation (e.g. from Planet Minecraft or a previous host). Not user visible.\nPanel validation: nullable|string|max:500"
+        },
+        {
+          "type": "details",
+          "title": "DEBUG",
+          "text": "Set to 1 to run the install script with bash -x and print a resolved-environment dump at server start (troubleshooting only). Not user visible.\nPanel validation: required|string|in:0,1"
+        },
+        {
+          "type": "heading",
+          "text": "AUTO_UPDATE to CLI_BANNER_GRADIENT"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variable",
+            "Panel default",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "AUTO_UPDATE",
+              "1",
+              "Auto Update"
+            ],
+            [
+              "KEEP_BACKUP",
+              "0",
+              "Keep Backup"
+            ],
+            [
+              "SHOW_VERSIONS",
+              "0",
+              "Show Versions"
+            ],
+            [
+              "DL_URL",
+              "Blank",
+              "Download URL"
+            ],
+            [
+              "EGG_UPDATE_URL",
+              "https://raw.githubusercontent.com/PotenFYR-Studios/Minecraft-Eggs/master/egg-minecraft-multi.json",
+              "Egg Update URL"
+            ],
+            [
+              "AUTO_UPDATE_EGG",
+              "1",
+              "Auto Update Egg"
+            ],
+            [
+              "PANEL_STOP_WATCHER",
+              "auto",
+              "Panel Stop Watcher"
+            ],
+            [
+              "CLI_BANNER_GRADIENT",
+              "auto",
+              "Banner Gradient"
+            ]
+          ]
+        },
+        {
+          "type": "details",
+          "title": "AUTO_UPDATE",
+          "text": "1 = always (re)install the selected software on reinstall. 0 = skip installation if the server files already exist.\nPanel validation: required|string|in:0,1"
+        },
+        {
+          "type": "details",
+          "title": "KEEP_BACKUP",
+          "text": "1 = keep the previous jar as <name>.old when updating. 0 = delete the old jar (saves storage).\nPanel validation: required|string|in:0,1"
+        },
+        {
+          "type": "details",
+          "title": "SHOW_VERSIONS",
+          "text": "Set to 1 and press Reinstall to print every available version of the selected project (no files are changed). Not user visible.\nPanel validation: required|string|in:0,1"
+        },
+        {
+          "type": "details",
+          "title": "DL_URL",
+          "text": "Optional direct download URL that overrides the project logic for Java server types (jar is saved as the Server Jar File). Not user visible.\nPanel validation: nullable|string|max:500"
+        },
+        {
+          "type": "details",
+          "title": "EGG_UPDATE_URL",
+          "text": "URL checked on every startup for egg/launcher self-updates. Points at the PotenFYR egg JSON by default, when it changes, the launcher scripts are refreshed automatically. Can also point at a raw .sh URL to update the launcher directly.\nPanel validation: nullable|string|url"
+        },
+        {
+          "type": "details",
+          "title": "AUTO_UPDATE_EGG",
+          "text": "Check EGG_UPDATE_URL on startup and self-update the launcher when the upstream egg changed (1 = enabled, 0 = disabled).\nPanel validation: required|boolean"
+        },
+        {
+          "type": "details",
+          "title": "PANEL_STOP_WATCHER",
+          "text": "Watch console input for the panel stop command (^C, stop, end, kill...) so Stop works on Wings/Feather-style daemons that send stop as console text (auto = enabled, 0 = disabled and pass stdin straight to the server, 1 = forced on). Non-stop console lines are forwarded to the server console, so in-game commands keep working.\nPanel validation: nullable|string|in:auto,0,1"
+        },
+        {
+          "type": "details",
+          "title": "CLI_BANNER_GRADIENT",
+          "text": "Console banner color gradient: auto (random each boot), citrus, aurora, sunset, ocean, candy, spectrum, or none.\nPanel validation: nullable|string|in:auto,citrus,aurora,sunset,ocean,candy,spectrum,none"
+        },
+        {
+          "type": "heading",
+          "text": "CLI_THEME to GIT_EXCLUDE"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variable",
+            "Panel default",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "CLI_THEME",
+              "prog",
+              "Console Theme"
+            ],
+            [
+              "CUSTOM_COMMAND",
+              "java -Xmx1024M -jar server.jar",
+              "Custom Command"
+            ],
+            [
+              "GIT_REPO_URL",
+              "Blank",
+              "Git Repository URL"
+            ],
+            [
+              "GIT_BRANCH",
+              "Blank",
+              "Git Branch"
+            ],
+            [
+              "GIT_TOKEN",
+              "Blank",
+              "Git Token"
+            ],
+            [
+              "GIT_ARCHIVE_ON_UPDATE",
+              "1",
+              "Git Archive On Update"
+            ],
+            [
+              "GIT_PRESERVE_ENV",
+              "1",
+              "Git Preserve .env"
+            ],
+            [
+              "GIT_EXCLUDE",
+              "Blank",
+              "Git Exclude Paths"
+            ]
+          ]
+        },
+        {
+          "type": "details",
+          "title": "CLI_THEME",
+          "text": "Console theme: prog (PotenFYR agent theme, default) or classic (yolk-style [PotenFYR] prefixes and the classic banner).\nPanel validation: nullable|string|in:prog,classic"
+        },
+        {
+          "type": "details",
+          "title": "CUSTOM_COMMAND",
+          "text": "Only used when Server Type is 'custom'. The exact shell command to launch your server, e.g. java -Xmx1024M -jar server.jar.\nPanel validation: nullable|string|max:500"
+        },
+        {
+          "type": "details",
+          "title": "GIT_REPO_URL",
+          "text": "Git repository to sync into the server directory (https GitHub URL or 'owner/repo' shorthand). Typical use: keep plugins, mods and configs in git. Leave empty to disable.\nPanel validation: nullable|string|max:255"
+        },
+        {
+          "type": "details",
+          "title": "GIT_BRANCH",
+          "text": "Branch to track from the Git repository (empty = repository default).\nPanel validation: nullable|string|max:100"
+        },
+        {
+          "type": "details",
+          "title": "GIT_TOKEN",
+          "text": "Access token for private repositories (admins only). A dead token no longer breaks public repositories - they fall back to anonymous download.\nPanel validation: nullable|string|max:255"
+        },
+        {
+          "type": "details",
+          "title": "GIT_ARCHIVE_ON_UPDATE",
+          "text": "Snapshot previously synced files into ./archive/git-sync/ before applying new commits (1 = Enabled, 0 = Disabled).\nPanel validation: required|boolean"
+        },
+        {
+          "type": "details",
+          "title": "GIT_PRESERVE_ENV",
+          "text": "Keep every existing .env in its original location across repo syncs: the old credentials are restored after new GitHub files land, so the project never breaks (1 = Enabled, 0 = let repo .env files win).\nPanel validation: required|boolean"
+        },
+        {
+          "type": "details",
+          "title": "GIT_EXCLUDE",
+          "text": "Space/comma-separated glob patterns git sync must never install or overwrite (e.g. custom/* secrets). Empty = sync everything not protected by the runtime.\nPanel validation: nullable|string"
+        },
+        {
+          "type": "heading",
+          "text": "GIT_AUTO_UPDATE to GIT_POLL_SECONDS"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variable",
+            "Panel default",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "GIT_AUTO_UPDATE",
+              "1",
+              "Git Auto Update"
+            ],
+            [
+              "GIT_POLL_SECONDS",
+              "300",
+              "Git Poll Interval"
+            ]
+          ]
+        },
+        {
+          "type": "details",
+          "title": "GIT_AUTO_UPDATE",
+          "text": "Poll the repository while the server runs and sync new commits automatically, a console notice tells you when a restart is needed to load them (1 = Enabled, 0 = Disabled).\nPanel validation: required|boolean"
+        },
+        {
+          "type": "details",
+          "title": "GIT_POLL_SECONDS",
+          "text": "How often, in seconds, Git Auto Update checks the repository for new commits (30-86400).\nPanel validation: required|numeric|min:30|max:86400"
+        }
+      ]
+    },
+    {
+      "slug": "delivery-guide",
+      "title": "Tests and delivery",
+      "summary": "Run local checks and understand how changes to Minecraft-Eggs reach users.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Local checks"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run from the repository root in a clean checkout with the project toolchain installed."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "bash tests/panel-test.sh"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run the simulated lifecycle suite in an isolated checkout. Review the Java and server boot jobs for integration coverage, including normal stop and restart."
+        },
+        {
+          "type": "source",
+          "text": "Inspect the check or its implementation",
+          "path": "tests/panel-test.sh"
+        },
+        {
+          "type": "heading",
+          "text": "Automation triggers"
+        },
+        {
+          "type": "paragraph",
+          "text": "A master push can publish container images. Check the architecture builds and the merged image manifest separately. Verify the panel definition against the new image before changing an existing server."
+        },
+        {
+          "type": "source",
+          "text": "Build & Publish Docker Image",
+          "path": ".github/workflows/docker-image.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by push (branches master / tags v*) · pull request (branches master) · workflow dispatch."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "behavior-tests",
+              "No prerequisite job",
+              "Egg JSON installer is in sync with install.sh / Hermetic git-sync engine tests (no network) / Run panel-behavior test suite"
+            ],
+            [
+              "build",
+              "behavior-tests",
+              "Log in to GHCR / Export digest / Upload digest"
+            ],
+            [
+              "merge",
+              "build",
+              "Log in to GHCR / Compute tags / Merge manifest lists and push tags"
+            ]
+          ]
+        },
+        {
+          "type": "source",
+          "text": "Test Docker & Minecraft Servers",
+          "path": ".github/workflows/test-docker.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by push (branches master) · pull request (branches master) · workflow dispatch."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "boot-servers",
+              "No prerequisite job",
+              "Assigned port is listening / Graceful stop (SIGTERM) and persisted world files / Cleanup"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Inspect a run"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Actions and match the branch and commit to the change you are checking.",
+            "Inspect the first failed job and its prerequisites. A skipped job may have a branch filter or a failed dependency.",
+            "For published artifacts, compare the revision and filename with the release or deployment record before distributing it."
+          ]
+        },
+        {
+          "type": "link",
+          "text": "View workflow runs",
+          "href": "https://github.com/PotenFYR-Studios/Minecraft-Eggs/actions"
+        },
+        {
+          "type": "link",
+          "text": "Browse release history",
+          "href": "https://github.com/PotenFYR-Studios/Minecraft-Eggs/releases"
+        }
+      ]
+    },
+    {
+      "slug": "walkthrough",
+      "title": "Minecraft-Eggs walkthrough",
+      "summary": "Inspect server type, version and build options in PotenFYR Nest, then open the panel import guide.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Server variables"
+        },
+        {
+          "type": "paragraph",
+          "text": "In the Nest catalog, inspect the Minecraft collection and locate server type, version and build number."
+        },
+        {
+          "type": "image",
+          "src": "assets/preview.png",
+          "alt": "Minecraft-Eggs · Server variables"
+        },
+        {
+          "type": "heading",
+          "text": "Import guide"
+        },
+        {
+          "type": "paragraph",
+          "text": "Read the panel import guide for the selected template. Check that the target server version and runtime match before starting a new instance."
+        },
+        {
+          "type": "image",
+          "src": "assets/detail.png",
+          "alt": "Minecraft-Eggs · Import guide"
+        }
+      ]
+    }
+  ],
+  "logo": "assets/logo.png"
+}
